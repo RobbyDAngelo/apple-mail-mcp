@@ -24,6 +24,9 @@ export interface MessageSummary {
   flagged: boolean;
   has_attachments: boolean;
   preview: string;
+  // IMAP \Answered flag. True when the user replied from any client (Mail.app,
+  // web, phone), so it works even when the Sent folder is not synced locally.
+  was_replied_to?: boolean;
 }
 
 export interface MessageDetail extends MessageSummary {

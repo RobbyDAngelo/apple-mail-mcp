@@ -38,13 +38,18 @@ repeat with msg in theMessages
   set wasRead to read status of msg
   set wasFlagged to flagged status of msg
   try
+    set wasReplied to was replied to of msg
+  on error
+    set wasReplied to false
+  end try
+  try
     set attCount to count of mail attachments of msg
   on error
     set attCount to 0
   end try
   set acctName to (name of (account of (mailbox of msg))) as string
   set mboxName to (name of (mailbox of msg)) as string
-  set output to output & mid & fldSep & acctName & fldSep & mboxName & fldSep & subj & fldSep & sndr & fldSep & dt & fldSep & (wasRead as string) & fldSep & (wasFlagged as string) & fldSep & (attCount as string) & fldSep & "" & recSep
+  set output to output & mid & fldSep & acctName & fldSep & mboxName & fldSep & subj & fldSep & sndr & fldSep & dt & fldSep & (wasRead as string) & fldSep & (wasFlagged as string) & fldSep & (attCount as string) & fldSep & "" & fldSep & (wasReplied as string) & recSep
 end repeat
 `;
 
@@ -61,7 +66,7 @@ end flattenLine
 
 function parseSummaries(out: string): MessageSummary[] {
   return parseRows(out).map(
-    ([message_id, account, mailbox, subject, sender, date_received, read, flagged, atts, preview]) => ({
+    ([message_id, account, mailbox, subject, sender, date_received, read, flagged, atts, preview, replied]) => ({
       message_id: message_id ?? "",
       account: account ?? "",
       mailbox: mailbox ?? "",
@@ -72,6 +77,7 @@ function parseSummaries(out: string): MessageSummary[] {
       flagged: flagged === "true",
       has_attachments: Number(atts ?? 0) > 0,
       preview: preview ?? "",
+      was_replied_to: replied === "true",
     }),
   );
 }

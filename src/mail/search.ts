@@ -150,11 +150,16 @@ tell application "Mail"
             set dt to (date received of msg) as string
             set wasRead to read status of msg
             set wasFlagged to flagged status of msg
+            try
+              set wasReplied to was replied to of msg
+            on error
+              set wasReplied to false
+            end try
             set attCount to count of mail attachments of msg
             set acctName to (name of (account of mb)) as string
             set mboxName to (name of mb) as string
             -- preview omitted in bulk loops to keep them fast; use get_message for full body
-            set output to output & mid & fldSep & acctName & fldSep & mboxName & fldSep & subj & fldSep & sndr & fldSep & dt & fldSep & (wasRead as string) & fldSep & (wasFlagged as string) & fldSep & (attCount as string) & fldSep & "" & recSep
+            set output to output & mid & fldSep & acctName & fldSep & mboxName & fldSep & subj & fldSep & sndr & fldSep & dt & fldSep & (wasRead as string) & fldSep & (wasFlagged as string) & fldSep & (attCount as string) & fldSep & "" & fldSep & (wasReplied as string) & recSep
             set collected to collected + 1
           end if
           set my_keep to false
@@ -169,7 +174,7 @@ return output
 `;
   const out = await runAppleScript(script);
   return parseRows(out).map(
-    ([message_id, account, mailbox, subject, sender, date_received, read, flagged, atts, preview]) => ({
+    ([message_id, account, mailbox, subject, sender, date_received, read, flagged, atts, preview, replied]) => ({
       message_id: message_id ?? "",
       account: account ?? "",
       mailbox: mailbox ?? "",
@@ -180,6 +185,7 @@ return output
       flagged: flagged === "true",
       has_attachments: Number(atts ?? 0) > 0,
       preview: preview ?? "",
+      was_replied_to: replied === "true",
     }),
   );
 }
