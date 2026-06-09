@@ -53,7 +53,12 @@ export async function searchMessages(opts: SearchOptions): Promise<MessageSummar
 
   let scope: string;
   if (opts.account && opts.mailbox) {
-    scope = `set scopeMailboxes to {mailbox ${asString(opts.mailbox)} of account ${asString(opts.account)}}`;
+    // `mailbox "X" of account` only matches a TOP-LEVEL mailbox. Providers
+    // like Gmail nest Sent under a container ("[Gmail]/Sent Mail"), so that
+    // form throws "Can't get mailbox ...". `every mailbox ... whose name is`
+    // recurses the full mailbox tree and matches by leaf name, finding nested
+    // Sent / Archive / etc. mailboxes.
+    scope = `set scopeMailboxes to (every mailbox of account ${asString(opts.account)} whose name is ${asString(opts.mailbox)})`;
   } else if (opts.account && includeArchives) {
     scope = `set scopeMailboxes to (every mailbox of account ${asString(opts.account)})`;
   } else if (opts.account) {
